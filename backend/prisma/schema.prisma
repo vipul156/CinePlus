@@ -1,0 +1,572 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
+}
+
+// ============================================================================
+// User Management
+// ============================================================================
+
+model User {
+  id                  String    @id @default(auto()) @map("_id") @db.ObjectId
+  email               String    @unique
+  password            String?
+  name                String
+  phoneNumber         String?
+  profilePicture      String?
+  role                UserRole  @default(CUSTOMER)
+  isEmailVerified     Boolean   @default(false)
+  isActive            Boolean   @default(true)
+  isSuspended         Boolean   @default(false)
+  suspensionReason    String?
+  preferredLanguage   String    @default("en")
+  timezone            String    @default("UTC")
+  notificationPrefs   Json
+  socialProviders     Json?
+  passwordHistory     String[]
+  lastPasswordChange  DateTime?
+  failedLoginAttempts Int       @default(0)
+  accountLockedUntil  DateTime?
+  loyaltyPoints       Int       @default(0)
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+  lastLoginAt         DateTime?
+  deletedAt           DateTime?
+
+  bookings           Booking[]
+  reviews            Review[]
+  notifications      InAppNotification[]
+  sessions           Session[]
+  auditLogs          AuditLog[]
+  theaters           Theater[]
+  deviceTokens       DeviceToken[]
+  pointsTransactions PointsTransaction[]
+
+  @@index([role])
+  @@index([createdAt])
+  @@index([isActive, isSuspended])
+  @@map("users")
+}
+
+enum UserRole {
+  CUSTOMER
+  THEATER_OWNER
+  ADMIN
+}
+
+model Session {
+  id           String   @id @default(auto()) @map("_id") @db.ObjectId
+  userId       String   @db.ObjectId
+  refreshToken String   @unique
+  ipAddress    String
+  userAgent    String
+  expiresAt    DateTime
+  createdAt    DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("sessions")
+}
+
+model DeviceToken {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  userId    String   @db.ObjectId
+  token     String   @unique
+  platform  String
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([isActive])
+  @@map("device_tokens")
+}
+
+// ============================================================================
+// Movie Catalog
+// ============================================================================
+
+model Movie {
+  id            String    @id @default(auto()) @map("_id") @db.ObjectId
+  title         String
+  description   String
+  duration      Int
+  genres        String[]
+  rating        String
+  releaseDate   DateTime
+  languages     String[]
+  posterImages  Json
+  trailerUrls   String[]
+  cast          Json[]
+  crew          Json[]
+  averageRating Float     @default(0)
+  totalReviews  Int       @default(0)
+  trendingScore Float     @default(0)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  deletedAt     DateTime?
+
+  showtimes Showtime[]
+  reviews   Review[]
+
+  @@index([title])
+  @@index([releaseDate])
+  @@index([genres])
+  @@index([languages])
+  @@index([trendingScore])
+  @@map("movies")
+}
+
+model Review {
+  id         String   @id @default(auto()) @map("_id") @db.ObjectId
+  movieId    String   @db.ObjectId
+  userId     String   @db.ObjectId
+  rating     Int
+  reviewText String
+  isFlagged  Boolean  @default(false)
+  flagReason String?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  movie Movie @relation(fields: [movieId], references: [id], onDelete: Cascade)
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([movieId, userId])
+  @@index([movieId])
+  @@index([userId])
+  @@index([rating])
+  @@map("reviews")
+}
+
+// ============================================================================
+// Theater & Showtime
+// ============================================================================
+
+model Theater {
+  id         String    @id @default(auto()) @map("_id") @db.ObjectId
+  name       String
+  ownerId    String    @db.ObjectId
+  address    String
+  city       String
+  state      String
+  postalCode String
+  country    String
+  latitude   Float
+  longitude  Float
+  timezone   String
+  amenities  Json
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+  deletedAt  DateTime?
+
+  owner   User     @relation(fields: [ownerId], references: [id])
+  screens Screen[]
+
+  @@index([ownerId])
+  @@index([city])
+  @@index([latitude, longitude])
+  @@map("theaters")
+}
+
+model Screen {
+  id           String   @id @default(auto()) @map("_id") @db.ObjectId
+  theaterId    String   @db.ObjectId
+  screenNumber Int
+  screenType   String
+  capacity     Int
+  seats        Json[]
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  theater   Theater    @relation(fields: [theaterId], references: [id], onDelete: Cascade)
+  showtimes Showtime[]
+
+  @@unique([theaterId, screenNumber])
+  @@index([theaterId])
+  @@map("screens")
+}
+
+model Showtime {
+  id             String         @id @default(auto()) @map("_id") @db.ObjectId
+  movieId        String         @db.ObjectId
+  screenId       String         @db.ObjectId
+  startTime      DateTime
+  endTime        DateTime
+  basePrice      Float
+  pricingRules   Json?
+  availableSeats Int
+  totalSeats     Int
+  occupancyRate  Float          @default(0)
+  status         ShowtimeStatus @default(ACTIVE)
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+
+  movie    Movie      @relation(fields: [movieId], references: [id])
+  screen   Screen     @relation(fields: [screenId], references: [id])
+  bookings Booking[]
+  waitlist Waitlist[]
+
+  @@index([movieId])
+  @@index([screenId])
+  @@index([startTime])
+  @@index([status])
+  @@index([movieId, startTime])
+  @@index([screenId, startTime])
+  @@map("showtimes")
+}
+
+enum ShowtimeStatus {
+  ACTIVE
+  CANCELLED
+  COMPLETED
+}
+
+// ============================================================================
+// Booking
+// ============================================================================
+
+model Booking {
+  id                 String        @id @default(auto()) @map("_id") @db.ObjectId
+  userId             String        @db.ObjectId
+  showtimeId         String        @db.ObjectId
+  bookingReference   String        @unique
+  seats              Json[]
+  seatCount          Int
+  subtotal           Float
+  discount           Float         @default(0)
+  tax                Float
+  totalAmount        Float
+  promoCode          String?
+  promoDiscount      Float         @default(0)
+  pointsUsed         Int           @default(0)
+  pointsEarned       Int           @default(0)
+  status             BookingStatus @default(PENDING)
+  paymentId          String?
+  paymentMethod      String?
+  paymentStatus      PaymentStatus @default(PENDING)
+  cancelledAt        DateTime?
+  cancellationReason String?
+  refundAmount       Float?
+  refundStatus       RefundStatus?
+  qrCode             String        @unique
+  isVerified         Boolean       @default(false)
+  verifiedAt         DateTime?
+  createdAt          DateTime      @default(now())
+  updatedAt          DateTime      @updatedAt
+  expiresAt          DateTime
+  confirmedAt        DateTime?
+
+  user         User          @relation(fields: [userId], references: [id])
+  showtime     Showtime      @relation(fields: [showtimeId], references: [id])
+  payment      Payment?
+  transactions Transaction[]
+  invoice      Invoice?
+
+  @@index([userId])
+  @@index([showtimeId])
+  @@index([status])
+  @@index([createdAt])
+  @@index([expiresAt])
+  @@index([userId, status])
+  @@index([showtimeId, status])
+  @@map("bookings")
+}
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  CANCELLED
+  EXPIRED
+}
+
+enum PaymentStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED
+  REFUNDED
+}
+
+enum RefundStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED
+}
+
+// ============================================================================
+// Payment
+// ============================================================================
+
+model Payment {
+  id            String          @id @default(auto()) @map("_id") @db.ObjectId
+  bookingId     String          @unique @db.ObjectId
+  transactionId String          @unique
+  provider      PaymentProvider
+  amount        Float
+  currency      String          @default("USD")
+  status        PaymentStatus   @default(PENDING)
+  paymentMethod String?
+  refundAmount  Float?
+  refundReason  String?
+  metadata      Json?
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+
+  booking Booking @relation(fields: [bookingId], references: [id])
+
+  @@index([status])
+  @@index([createdAt])
+  @@map("payments")
+}
+
+enum PaymentProvider {
+  STRIPE
+  RAZORPAY
+}
+
+// ============================================================================
+// Transaction System
+// ============================================================================
+
+model Transaction {
+  id             String          @id @default(auto()) @map("_id") @db.ObjectId
+  bookingId      String          @db.ObjectId
+  transactionId  String          @unique
+  provider       String
+  type           TransactionType
+  amount         Float
+  currency       String          @default("USD")
+  status         PaymentStatus
+  idempotencyKey String          @unique
+  metadata       Json?
+  failureReason  String?
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+
+  booking Booking @relation(fields: [bookingId], references: [id])
+
+  @@index([bookingId])
+  @@index([status])
+  @@index([createdAt])
+  @@map("transactions")
+}
+
+enum TransactionType {
+  PAYMENT
+  REFUND
+}
+
+model Invoice {
+  id            String   @id @default(auto()) @map("_id") @db.ObjectId
+  bookingId     String   @unique @db.ObjectId
+  invoiceNumber String   @unique
+  pdfUrl        String?
+  invoiceData   Json
+  generatedAt   DateTime @default(now())
+
+  booking Booking @relation(fields: [bookingId], references: [id])
+
+  @@map("invoices")
+}
+
+model PromoCode {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  code        String   @unique
+  type        String
+  value       Float
+  minAmount   Float?
+  maxDiscount Float?
+  usageLimit  Int?
+  usageCount  Int      @default(0)
+  isActive    Boolean  @default(true)
+  validFrom   DateTime
+  validUntil  DateTime
+  createdAt   DateTime @default(now())
+
+  @@index([isActive])
+  @@index([validFrom, validUntil])
+  @@map("promo_codes")
+}
+
+model GiftCard {
+  id             String   @id @default(auto()) @map("_id") @db.ObjectId
+  code           String   @unique
+  initialAmount  Float
+  balance        Float
+  purchasedBy    String?  @db.ObjectId
+  recipientEmail String
+  expiresAt      DateTime
+  isActive       Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([isActive])
+  @@index([expiresAt])
+  @@map("gift_cards")
+}
+
+model PointsTransaction {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  userId      String   @db.ObjectId
+  type        String
+  points      Int
+  description String
+  bookingId   String?  @db.ObjectId
+  createdAt   DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+  @@index([createdAt])
+  @@map("points_transactions")
+}
+
+// ============================================================================
+// Notifications
+// ============================================================================
+
+model InAppNotification {
+  id        String           @id @default(auto()) @map("_id") @db.ObjectId
+  userId    String           @db.ObjectId
+  type      NotificationType
+  title     String
+  message   String
+  data      Json?
+  isRead    Boolean          @default(false)
+  createdAt DateTime         @default(now())
+  readAt    DateTime?
+  deletedAt DateTime?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([isRead])
+  @@index([createdAt])
+  @@index([userId, isRead])
+  @@map("notifications")
+}
+
+enum NotificationType {
+  BOOKING
+  PAYMENT
+  PROMOTIONAL
+  SYSTEM
+}
+
+model EmailLog {
+  id        String    @id @default(auto()) @map("_id") @db.ObjectId
+  to        String
+  subject   String
+  template  String
+  status    String
+  attempts  Int       @default(0)
+  error     String?
+  sentAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([status])
+  @@index([createdAt])
+  @@index([to])
+  @@map("email_logs")
+}
+
+model SMSLog {
+  id        String    @id @default(auto()) @map("_id") @db.ObjectId
+  to        String
+  message   String
+  status    String
+  error     String?
+  sentAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([status])
+  @@index([createdAt])
+  @@index([to])
+  @@map("sms_logs")
+}
+
+// ============================================================================
+// Waitlist
+// ============================================================================
+
+model Waitlist {
+  id             String    @id @default(auto()) @map("_id") @db.ObjectId
+  userId         String    @db.ObjectId
+  showtimeId     String    @db.ObjectId
+  requestedSeats Int
+  notified       Boolean   @default(false)
+  notifiedAt     DateTime?
+  expiresAt      DateTime?
+  createdAt      DateTime  @default(now())
+
+  showtime Showtime @relation(fields: [showtimeId], references: [id])
+
+  @@index([showtimeId])
+  @@index([userId])
+  @@index([notified])
+  @@index([createdAt])
+  @@map("waitlist")
+}
+
+// ============================================================================
+// Audit Log
+// ============================================================================
+
+model AuditLog {
+  id         String   @id @default(auto()) @map("_id") @db.ObjectId
+  userId     String?  @db.ObjectId
+  action     String
+  entityType String
+  entityId   String?
+  changes    Json?
+  ipAddress  String?
+  userAgent  String?
+  metadata   Json?
+  createdAt  DateTime @default(now())
+
+  user User? @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+  @@index([action])
+  @@index([entityType])
+  @@index([createdAt])
+  @@index([entityType, entityId])
+  @@map("audit_logs")
+}
+
+model SecurityEvent {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  type      String
+  severity  String
+  userId    String?  @db.ObjectId
+  ipAddress String
+  userAgent String?
+  details   Json
+  createdAt DateTime @default(now())
+
+  @@index([type])
+  @@index([severity])
+  @@index([ipAddress])
+  @@index([createdAt])
+  @@index([userId])
+  @@map("security_events")
+}
+
+model SystemConfig {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  key       String   @unique
+  value     Json
+  updatedAt DateTime @updatedAt
+  updatedBy String?  @db.ObjectId
+
+  @@map("system_config")
+}
