@@ -250,3 +250,128 @@ export const authApi = {
     return json.data.user;
   },
 };
+
+// ---------------------------------------------------------------------------
+// Movies API
+// ---------------------------------------------------------------------------
+
+const toCamelMovie = (m) => m;
+
+export const moviesApi = {
+  nowShowing: async () => {
+    const json = await rawRequest("/api/v1/movies/now-showing", { auth: false });
+    return json.data.map(toCamelMovie);
+  },
+
+  upcoming: async () => {
+    const json = await rawRequest("/api/v1/movies/upcoming", { auth: false });
+    return json.data.map(toCamelMovie);
+  },
+
+  trending: async () => {
+    const json = await rawRequest("/api/v1/movies/trending", { auth: false });
+    return json.data.map(toCamelMovie);
+  },
+
+  topRated: async () => {
+    const json = await rawRequest("/api/v1/movies/top-rated", { auth: false });
+    return json.data.map(toCamelMovie);
+  },
+
+  search: async ({ search, genre, language, minRating, sortBy, sortOrder, page = 1, limit = 20 } = {}) => {
+    const params = new URLSearchParams();
+    if (search) params.set("search", search);
+    if (genre) params.set("genre", genre);
+    if (language) params.set("language", language);
+    if (minRating) params.set("minRating", String(minRating));
+    if (sortBy) params.set("sortBy", sortBy);
+    if (sortOrder) params.set("sortOrder", sortOrder);
+    params.set("page", String(page));
+    params.set("limit", String(limit));
+    const json = await rawRequest(`/api/v1/movies?${params.toString()}`, { auth: false });
+    return json.data; // { movies, pagination }
+  },
+
+  genres: async () => {
+    const json = await rawRequest("/api/v1/movies/genres", { auth: false });
+    return json.data;
+  },
+
+  languages: async () => {
+    const json = await rawRequest("/api/v1/movies/languages", { auth: false });
+    return json.data;
+  },
+
+  /** @returns {Promise<{ movie: object, showtimes: object[] }>} */
+  details: async (movieId) => {
+    const json = await rawRequest(`/api/v1/movies/${movieId}`, { auth: false });
+    return json.data;
+  },
+
+  /** Movie details plus its upcoming showtimes (groupable by day) */
+  detailsWithShowtimes: async (movieId, date) => {
+    const qs = date ? `?date=${encodeURIComponent(date)}` : "";
+    const json = await rawRequest(`/api/v1/movies/${movieId}/showtimes${qs}`, { auth: false });
+    return json.data;
+  },
+};
+
+// ---------------------------------------------------------------------------
+// Bookings API
+// ---------------------------------------------------------------------------
+
+export const bookingsApi = {
+  /** Seat map for a showtime: { showtime, rows, seats, occupiedSeatIds } */
+  seatMap: async (showtimeId) => {
+    const json = await apiRequest(`/api/v1/bookings/showtimes/${showtimeId}/seats`);
+    return json.data;
+  },
+
+  create: async ({ showtimeId, seatIds }) => {
+    const json = await apiRequest("/api/v1/bookings", {
+      method: "POST",
+      body: { showtimeId, seatIds },
+    });
+    return json.data;
+  },
+
+  list: async (page = 1, limit = 20) => {
+    const json = await apiRequest(`/api/v1/bookings?page=${page}&limit=${limit}`);
+    return json.data; // { bookings, pagination }
+  },
+
+  get: async (bookingId) => {
+    const json = await apiRequest(`/api/v1/bookings/${bookingId}`);
+    return json.data;
+  },
+
+  cancel: async (bookingId, reason) => {
+    const json = await apiRequest(`/api/v1/bookings/${bookingId}/cancel`, {
+      method: "POST",
+      body: reason ? { reason } : {},
+    });
+    return json.data;
+  },
+};
+
+// ---------------------------------------------------------------------------
+// Payments API
+// ---------------------------------------------------------------------------
+
+export const paymentsApi = {
+  intent: async (bookingId) => {
+    const json = await apiRequest(`/api/v1/payments/intent/${bookingId}`, { method: "POST" });
+    return json.data;
+  },
+
+  confirm: async (bookingId, { paymentMethod, cardLast4 } = {}) => {
+    const json = await apiRequest(`/api/v1/payments/confirm/${bookingId}`, {
+      method: "POST",
+      body: {
+        paymentMethod: paymentMethod || "card",
+        ...(cardLast4 ? { cardLast4 } : {}),
+      },
+    });
+    return json.data; // { booking, payment }
+  },
+};

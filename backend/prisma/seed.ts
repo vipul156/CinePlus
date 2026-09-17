@@ -134,14 +134,13 @@ async function main() {
         duration: 142,
         genres: ["Sci-Fi", "Thriller", "Drama"],
         rating: "PG-13",
-        releaseDate: new Date("2024-03-15"),
+        releaseDate: new Date(Date.now() - 90 * 24 * 3600 * 1000), // released ~3 months ago
         languages: ["English", "Spanish"],
         posterImages: {
-          thumbnail:
-            "https://res.cloudinary.com/demo/image/upload/c_thumb,w_200/quantum-paradox.jpg",
-          medium: "https://res.cloudinary.com/demo/image/upload/c_scale,w_500/quantum-paradox.jpg",
-          large: "https://res.cloudinary.com/demo/image/upload/c_scale,w_1000/quantum-paradox.jpg",
-          original: "https://res.cloudinary.com/demo/image/upload/quantum-paradox.jpg",
+          thumbnail: "https://image.tmdb.org/t/p/w200/gEU2QniE6E77NI6lCU6MxlNBvIx.jpg",
+          medium: "https://image.tmdb.org/t/p/w500/gEU2QniE6E77NI6lCU6MxlNBvIx.jpg",
+          large: "https://image.tmdb.org/t/p/w780/gEU2QniE6E77NI6lCU6MxlNBvIx.jpg",
+          original: "https://image.tmdb.org/t/p/original/gEU2QniE6E77NI6lCU6MxlNBvIx.jpg",
         },
         trailerUrls: ["https://www.youtube.com/watch?v=example1"],
         cast: [
@@ -165,14 +164,13 @@ async function main() {
         duration: 108,
         genres: ["Comedy", "Drama"],
         rating: "PG",
-        releaseDate: new Date("2024-02-20"),
+        releaseDate: new Date(Date.now() - 60 * 24 * 3600 * 1000), // released ~2 months ago
         languages: ["English"],
         posterImages: {
-          thumbnail:
-            "https://res.cloudinary.com/demo/image/upload/c_thumb,w_200/laughter-therapy.jpg",
-          medium: "https://res.cloudinary.com/demo/image/upload/c_scale,w_500/laughter-therapy.jpg",
-          large: "https://res.cloudinary.com/demo/image/upload/c_scale,w_1000/laughter-therapy.jpg",
-          original: "https://res.cloudinary.com/demo/image/upload/laughter-therapy.jpg",
+          thumbnail: "https://image.tmdb.org/t/p/w200/uDO8zWDhfWwoFdKS4fzkUJt0Rf0.jpg",
+          medium: "https://image.tmdb.org/t/p/w500/uDO8zWDhfWwoFdKS4fzkUJt0Rf0.jpg",
+          large: "https://image.tmdb.org/t/p/w780/uDO8zWDhfWwoFdKS4fzkUJt0Rf0.jpg",
+          original: "https://image.tmdb.org/t/p/original/uDO8zWDhfWwoFdKS4fzkUJt0Rf0.jpg",
         },
         trailerUrls: ["https://www.youtube.com/watch?v=example2"],
         cast: [
@@ -200,13 +198,13 @@ async function main() {
         duration: 156,
         genres: ["Fantasy", "Action", "Adventure"],
         rating: "PG-13",
-        releaseDate: new Date("2024-01-10"),
+        releaseDate: new Date(Date.now() - 30 * 24 * 3600 * 1000), // released ~1 month ago
         languages: ["English", "Mandarin"],
         posterImages: {
-          thumbnail: "https://res.cloudinary.com/demo/image/upload/c_thumb,w_200/shadow-dragon.jpg",
-          medium: "https://res.cloudinary.com/demo/image/upload/c_scale,w_500/shadow-dragon.jpg",
-          large: "https://res.cloudinary.com/demo/image/upload/c_scale,w_1000/shadow-dragon.jpg",
-          original: "https://res.cloudinary.com/demo/image/upload/shadow-dragon.jpg",
+          thumbnail: "https://image.tmdb.org/t/p/w200/qJ2tW6WMUDux911r6m7haRef0WH.jpg",
+          medium: "https://image.tmdb.org/t/p/w500/qJ2tW6WMUDux911r6m7haRef0WH.jpg",
+          large: "https://image.tmdb.org/t/p/w780/qJ2tW6WMUDux911r6m7haRef0WH.jpg",
+          original: "https://image.tmdb.org/t/p/original/qJ2tW6WMUDux911r6m7haRef0WH.jpg",
         },
         trailerUrls: ["https://www.youtube.com/watch?v=example3"],
         cast: [
@@ -230,14 +228,13 @@ async function main() {
         duration: 95,
         genres: ["Romance", "Drama"],
         rating: "R",
-        releaseDate: new Date("2024-04-05"),
+        releaseDate: new Date(Date.now() + 45 * 24 * 3600 * 1000), // upcoming: releases in ~45 days
         languages: ["English", "French"],
         posterImages: {
-          thumbnail:
-            "https://res.cloudinary.com/demo/image/upload/c_thumb,w_200/midnight-paris.jpg",
-          medium: "https://res.cloudinary.com/demo/image/upload/c_scale,w_500/midnight-paris.jpg",
-          large: "https://res.cloudinary.com/demo/image/upload/c_scale,w_1000/midnight-paris.jpg",
-          original: "https://res.cloudinary.com/demo/image/upload/midnight-paris.jpg",
+          thumbnail: "https://image.tmdb.org/t/p/w200/7IiTTgloJzvGI1TAYymCfbfl3vT.jpg",
+          medium: "https://image.tmdb.org/t/p/w500/7IiTTgloJzvGI1TAYymCfbfl3vT.jpg",
+          large: "https://image.tmdb.org/t/p/w780/7IiTTgloJzvGI1TAYymCfbfl3vT.jpg",
+          original: "https://image.tmdb.org/t/p/original/7IiTTgloJzvGI1TAYymCfbfl3vT.jpg",
         },
         trailerUrls: ["https://www.youtube.com/watch?v=example4"],
         cast: [
@@ -261,14 +258,13 @@ async function main() {
         duration: 128,
         genres: ["Crime", "Thriller", "Mystery"],
         rating: "R",
-        releaseDate: new Date("2024-03-28"),
+        releaseDate: new Date(Date.now() - 14 * 24 * 3600 * 1000), // released ~2 weeks ago
         languages: ["English"],
         posterImages: {
-          thumbnail:
-            "https://res.cloudinary.com/demo/image/upload/c_thumb,w_200/last-detective.jpg",
-          medium: "https://res.cloudinary.com/demo/image/upload/c_scale,w_500/last-detective.jpg",
-          large: "https://res.cloudinary.com/demo/image/upload/c_scale,w_1000/last-detective.jpg",
-          original: "https://res.cloudinary.com/demo/image/upload/last-detective.jpg",
+          thumbnail: "https://image.tmdb.org/t/p/w200/9gk7adHYeDvHkCSEqAvQNLV5Uge.jpg",
+          medium: "https://image.tmdb.org/t/p/w500/9gk7adHYeDvHkCSEqAvQNLV5Uge.jpg",
+          large: "https://image.tmdb.org/t/p/w780/9gk7adHYeDvHkCSEqAvQNLV5Uge.jpg",
+          original: "https://image.tmdb.org/t/p/original/9gk7adHYeDvHkCSEqAvQNLV5Uge.jpg",
         },
         trailerUrls: ["https://www.youtube.com/watch?v=example5"],
         cast: [

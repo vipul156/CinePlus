@@ -6,6 +6,8 @@ import { Route, Routes } from 'react-router-dom'
 import Movies from './pages/Movies'
 import MovieDetails from './pages/MovieDetails'
 import TheaterSeatBooking from './pages/TheaterSeatBooking'
+import Checkout from './pages/Checkout'
+import MyBookings from './pages/MyBookings'
 import Login from './pages/Login'
 import Signup from './pages/Signup'
 import ProtectedRoute from './components/Auth/ProtectedRoute'
@@ -25,6 +27,22 @@ const App = () => {
           element={
             <ProtectedRoute>
               <TheaterSeatBooking/>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path='/checkout/:bookingId'
+          element={
+            <ProtectedRoute>
+              <Checkout/>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path='/my-bookings'
+          element={
+            <ProtectedRoute>
+              <MyBookings/>
             </ProtectedRoute>
           }
         />

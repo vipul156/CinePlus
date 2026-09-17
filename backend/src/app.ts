@@ -3,6 +3,9 @@ import { cors } from "@elysiajs/cors";
 import { swagger } from "@elysiajs/swagger";
 import { env } from "@config/env";
 import { authRoutes } from "@modules/auth/auth.routes";
+import { movieRoutes } from "@modules/movie/movie.routes";
+import { bookingRoutes } from "@modules/booking/booking.routes";
+import { paymentRoutes } from "@modules/payment/payment.routes";
 
 export const createApp = () => {
   const app = new Elysia()
@@ -41,6 +44,9 @@ export const createApp = () => {
       status: "healthy",
       timestamp: new Date().toISOString(),
     }))
+    .use(movieRoutes)
+    .use(bookingRoutes)
+    .use(paymentRoutes)
     .use(authRoutes);
 
   return app;
